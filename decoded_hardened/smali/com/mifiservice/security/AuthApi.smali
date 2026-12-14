@@ -24,6 +24,28 @@
 
 .field public static final WIFI_SHARE:I = 0x42d
 
+.field public static final DEVICE_HEALTH:I = 0x42e
+
+.field public static final TELEMETRY:I = 0x42f
+
+.field public static final HW_CONTROL:I = 0x430
+
+.field public static final WATCHDOG:I = 0x431
+
+.field public static final SMS_INBOX:I = 0x432
+
+.field public static final REPEATER:I = 0x433
+
+.field public static final TTL_MANGLE:I = 0x434
+
+.field public static final CPU_ZRAM:I = 0x435
+
+.field public static final NTP_SCHEDULE:I = 0x436
+
+.field public static final USB_GADGET:I = 0x437
+
+.field public static final WOL:I = 0x438
+
 
 # direct methods
 .method private constructor <init>()V
@@ -290,39 +312,112 @@
     .line 154
     goto/16 :goto_3
 
+    .line 127
+    :pswitch_a
+    invoke-static {}, Lcom/mifiservice/security/DeviceHealth;->snapshot()Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_b
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleTelemetry(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_c
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleControl(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_d
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleWatchdog(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_e
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleSms(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_f
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleRepeater(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_10
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleTtl(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_11
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleCpuZram(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_12
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleNtpSchedule(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_13
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleUsbGadget(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
+    :pswitch_14
+    invoke-static {v1}, Lcom/mifiservice/security/HardwareFeatures;->handleWol(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    goto/16 :goto_3
+
     .line 125
     :pswitch_1
     invoke-static {}, Lcom/mifiservice/security/UsageTracker;->snapshot()Lorg/json/JSONObject;
 
     move-result-object v1
 
-    invoke-static {}, Lcom/mifiservice/security/Prefs;->get()Lorg/json/JSONObject;
-
-    move-result-object v4
-
-    if-eqz v4, :cond_u_usage_put
-
-    const-string v5, "dataLimitMB"
-
-    const/4 v6, 0x0
-
-    invoke-virtual {v4, v5, v6}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;I)I
-
-    move-result v6
-
-    invoke-virtual {v1, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
-
-    const-string v5, "resetDay"
-
-    const/4 v6, 0x1
-
-    invoke-virtual {v4, v5, v6}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;I)I
-
-    move-result v6
-
-    invoke-virtual {v1, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
-
-    :cond_u_usage_put
     invoke-virtual {v2, v1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
 
     .line 126
@@ -430,18 +525,6 @@
 
     .line 120
     invoke-virtual {v2, v4}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
-
-    const-string v1, "Cache-Control"
-
-    const-string v4, "no-store"
-
-    invoke-interface {v0, v1, v4}, Ljavax/servlet/http/HttpServletResponse;->addHeader(Ljava/lang/String;Ljava/lang/String;)V
-
-    const-string v1, "Pragma"
-
-    const-string v4, "no-cache"
-
-    invoke-interface {v0, v1, v4}, Ljavax/servlet/http/HttpServletResponse;->addHeader(Ljava/lang/String;Ljava/lang/String;)V
 
     .line 122
     goto/16 :goto_3
@@ -673,9 +756,7 @@
 
     const-string v5, "role"
 
-    move-object/from16 v4, p4
-
-    invoke-static {v4}, Lcom/mifiservice/security/SessionManager;->role(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static/range {p4 .. p4}, Lcom/mifiservice/security/SessionManager;->role(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -805,6 +886,17 @@
         :pswitch_2
         :pswitch_1
         :pswitch_0
+        :pswitch_a
+        :pswitch_b
+        :pswitch_c
+        :pswitch_d
+        :pswitch_e
+        :pswitch_f
+        :pswitch_10
+        :pswitch_11
+        :pswitch_12
+        :pswitch_13
+        :pswitch_14
     .end packed-switch
 .end method
 
@@ -816,7 +908,7 @@
 
     if-lt p0, v0, :cond_0
 
-    const/16 v0, 0x42d
+    const/16 v0, 0x438
 
     if-gt p0, v0, :cond_0
 
@@ -834,50 +926,40 @@
 .method private static recover(Lorg/json/JSONObject;)Ljava/lang/String;
     .locals 4
 
+    .line 178
     invoke-static {}, Lcom/mifiservice/config/MifiConfiguration;->getInstance()Lcom/mifiservice/config/MifiConfiguration;
 
     move-result-object v0
 
+    .line 179
     if-nez v0, :cond_0
 
+    .line 180
     const-string p0, "STORAGE"
 
     return-object p0
 
+    .line 182
     :cond_0
-    const-string v2, ""
-
-    const-string v3, "code"
-
-    invoke-virtual {p0, v3, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-static {v3}, Lcom/mifiservice/security/Recovery;->verify(Ljava/lang/String;)Z
-
-    move-result v1
-
-    if-nez v1, :cond_1
-
-    const-string p0, "RECOVERY_FAILED"
-
-    return-object p0
-
-    :cond_1
     const-string v1, "newpwd"
+
+    const-string v2, ""
 
     invoke-virtual {p0, v1, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
-    iget-object v2, v0, Lcom/mifiservice/config/MifiConfiguration;->loginPassword:Ljava/lang/String;
+    .line 183
+    iget-object v3, v0, Lcom/mifiservice/config/MifiConfiguration;->loginPassword:Ljava/lang/String;
 
-    invoke-static {v1, v2}, Lcom/mifiservice/security/PasswordPolicy;->check(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v1, v3}, Lcom/mifiservice/security/PasswordPolicy;->check(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v2
+    move-result-object v3
 
-    if-eqz v2, :cond_2
+    .line 184
+    if-eqz v3, :cond_1
 
+    .line 185
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -888,7 +970,7 @@
 
     move-result-object p0
 
-    invoke-virtual {p0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object p0
 
@@ -898,26 +980,39 @@
 
     return-object p0
 
-    :cond_2
-    invoke-static {v3}, Lcom/mifiservice/security/Recovery;->verifyAndConsume(Ljava/lang/String;)Z
+    .line 187
+    :cond_1
+    const-string v3, "code"
+
+    invoke-virtual {p0, v3, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {p0}, Lcom/mifiservice/security/Recovery;->verifyAndConsume(Ljava/lang/String;)Z
 
     move-result p0
 
-    if-nez p0, :cond_3
+    if-nez p0, :cond_2
 
+    .line 188
     const-string p0, "RECOVERY_FAILED"
 
     return-object p0
 
-    :cond_3
+    .line 190
+    :cond_2
     iput-object v1, v0, Lcom/mifiservice/config/MifiConfiguration;->loginPassword:Ljava/lang/String;
 
+    .line 191
     invoke-virtual {v0}, Lcom/mifiservice/config/MifiConfiguration;->saveToFile()V
 
+    .line 192
     invoke-static {}, Lcom/mifiservice/security/SessionManager;->destroyAll()V
 
+    .line 193
     invoke-static {}, Lcom/mifiservice/security/RememberMe;->wipeAll()V
 
+    .line 194
     const/4 p0, 0x0
 
     return-object p0

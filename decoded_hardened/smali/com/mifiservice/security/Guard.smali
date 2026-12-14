@@ -673,6 +673,7 @@
         0x3f2 -> :sswitch_0
         0x3f3 -> :sswitch_0
         0x3f4 -> :sswitch_0
+        0x3f5 -> :sswitch_0
         0x3f7 -> :sswitch_0
         0x3f8 -> :sswitch_0
         0x3f9 -> :sswitch_0
@@ -698,6 +699,17 @@
         0x42b -> :sswitch_0
         0x42c -> :sswitch_0
         0x42d -> :sswitch_0
+        0x42e -> :sswitch_0
+        0x42f -> :sswitch_0
+        0x430 -> :sswitch_0
+        0x431 -> :sswitch_0
+        0x432 -> :sswitch_0
+        0x433 -> :sswitch_0
+        0x434 -> :sswitch_0
+        0x435 -> :sswitch_0
+        0x436 -> :sswitch_0
+        0x437 -> :sswitch_0
+        0x438 -> :sswitch_0
         0xbba -> :sswitch_0
     .end sparse-switch
 .end method
