@@ -19,8 +19,10 @@ import org.json.JSONObject;
 public final class HardwareFeatures {
     private static final String[] BANDS = { "auto", "B1", "B3", "B5", "B8", "B40" };
     private static final int THROTTLE_TEMP_C = 60;
+    private static final int CRITICAL_TEMP_C = 63;
     private static final int RECOVER_TEMP_C = 55;
-    private static final int THROTTLE_FREQ_KHZ = 533333;
+    private static final int THROTTLE_FREQ_KHZ = 400000;
+    private static final int CRITICAL_FREQ_KHZ = 200000;
     private static volatile long lastThermalCheckMs = 0L;
     private static volatile long lastWatchdogCheckMs = 0L;
     private static volatile int consecutiveDataFails = 0;
@@ -95,6 +97,7 @@ public final class HardwareFeatures {
                     if ("low".equals(tx) || "medium".equals(tx) || "high".equals(tx)) {
                         ctrl.put("txPower", tx);
                         ctrl.remove("prevTxPower");
+                        applyWifiTxPower(tx);
                         changed = true;
                     }
                 }
@@ -132,7 +135,15 @@ public final class HardwareFeatures {
                 }
                 ctrl.put("txPower", "low");
                 ctrl.put("throttled", true);
-                applyCpuMaxFreqKhz(THROTTLE_FREQ_KHZ);
+                if (maxT >= CRITICAL_TEMP_C) {
+                    applyWifiTxPower("min");
+                    applyCpuOnlineCores(1);
+                    applyCpuMaxFreqKhz(CRITICAL_FREQ_KHZ);
+                } else {
+                    applyWifiTxPower("low");
+                    applyCpuOnlineCores(2);
+                    applyCpuMaxFreqKhz(THROTTLE_FREQ_KHZ);
+                }
                 applyCpuGovernor("powersave");
                 changed = true;
             } else if (autoThrottle && maxT >= RECOVER_TEMP_C && maxT < THROTTLE_TEMP_C) {
@@ -142,10 +153,12 @@ public final class HardwareFeatures {
                 }
                 if (!"medium".equals(ctrl.optString("txPower", ""))) {
                     ctrl.put("txPower", "medium");
+                    applyWifiTxPower("medium");
                     changed = true;
                 }
                 if (wasThrottled) {
                     ctrl.put("throttled", false);
+                    applyCpuOnlineCores(4);
                     restoreConfiguredCpu(store);
                     changed = true;
                 }
@@ -154,13 +167,16 @@ public final class HardwareFeatures {
                     String restoreTx = ctrl.optString("prevTxPower", "high");
                     ctrl.put("txPower", restoreTx);
                     ctrl.remove("prevTxPower");
+                    applyWifiTxPower(restoreTx);
                     changed = true;
                 } else if (wasThrottled) {
                     ctrl.put("txPower", "high");
+                    applyWifiTxPower("high");
                     changed = true;
                 }
                 if (wasThrottled) {
                     ctrl.put("throttled", false);
+                    applyCpuOnlineCores(4);
                     restoreConfiguredCpu(store);
                     changed = true;
                 }
@@ -817,7 +833,7 @@ public final class HardwareFeatures {
 
     public static synchronized void enforceThermalLimit() {
         long now = System.currentTimeMillis();
-        if (now - lastThermalCheckMs < 10000L) {
+        if (now - lastThermalCheckMs < 3000L) {
             return;
         }
         lastThermalCheckMs = now;
@@ -1076,20 +1092,68 @@ public final class HardwareFeatures {
     private static void applyCpuMaxFreqKhz(int khz) {
         if (khz < 200000) khz = 200000;
         if (khz > 1190400) khz = 1190400;
-        String path = "/sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq";
         String val = String.valueOf(khz);
-        if (!writeSysfsDirect(path, val)) {
-            runRootCmd("echo " + val + " > " + path);
+        StringBuilder sb = new StringBuilder();
+        for (int cpu = 0; cpu < 4; cpu++) {
+            String path = "/sys/devices/system/cpu/cpu" + cpu + "/cpufreq/scaling_max_freq";
+            if (!new File(path).exists()) continue;
+            if (val.equals(readFirstLine(path, "").trim())) continue;
+            if (!writeSysfsDirect(path, val)) {
+                sb.append("echo ").append(val).append(" > ").append(path).append(" 2>/dev/null; ");
+            }
         }
+        if (sb.length() > 0) {
+            runRootCmd(sb.toString());
+        }
+    }
+
+    private static void applyCpuOnlineCores(int maxOnline) {
+        if (maxOnline < 1) maxOnline = 1;
+        if (maxOnline > 4) maxOnline = 4;
+        StringBuilder sb = new StringBuilder();
+        for (int cpu = 1; cpu < 4; cpu++) {
+            String path = "/sys/devices/system/cpu/cpu" + cpu + "/online";
+            if (!new File(path).exists()) continue;
+            String val = (cpu < maxOnline) ? "1" : "0";
+            if (val.equals(readFirstLine(path, "").trim())) continue;
+            if (!writeSysfsDirect(path, val)) {
+                sb.append("echo ").append(val).append(" > ").append(path).append(" 2>/dev/null; ");
+            }
+        }
+        if (sb.length() > 0) {
+            runRootCmd(sb.toString());
+        }
+    }
+
+    private static void applyWifiTxPower(String level) {
+        String dbm;
+        if ("min".equals(level)) {
+            dbm = "5";
+        } else if ("low".equals(level)) {
+            dbm = "10";
+        } else if ("medium".equals(level)) {
+            dbm = "14";
+        } else {
+            dbm = "auto";
+        }
+        runRootCmd("iwconfig wlan0 txpower " + dbm + " 2>/dev/null");
     }
 
     private static void applyCpuGovernor(String gov) {
         if (!"ondemand".equals(gov) && !"interactive".equals(gov) && !"powersave".equals(gov)) {
             return;
         }
-        String path = "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor";
-        if (!writeSysfsDirect(path, gov)) {
-            runRootCmd("echo " + gov + " > " + path);
+        StringBuilder sb = new StringBuilder();
+        for (int cpu = 0; cpu < 4; cpu++) {
+            String path = "/sys/devices/system/cpu/cpu" + cpu + "/cpufreq/scaling_governor";
+            if (!new File(path).exists()) continue;
+            if (gov.equals(readFirstLine(path, "").trim())) continue;
+            if (!writeSysfsDirect(path, gov)) {
+                sb.append("echo ").append(gov).append(" > ").append(path).append(" 2>/dev/null; ");
+            }
+        }
+        if (sb.length() > 0) {
+            runRootCmd(sb.toString());
         }
     }
 
@@ -1111,10 +1175,13 @@ public final class HardwareFeatures {
     }
 
     private static void runRootCmd(String cmd) {
+        String[] argv = new File("/system/xbin/su").exists() || new File("/system/bin/su").exists()
+                ? new String[] { "su", "-c", cmd }
+                : new String[] { "sh", "-c", cmd };
         Process p = null;
         try {
-            p = Runtime.getRuntime().exec(new String[] { "su", "-c", cmd });
-            waitWithTimeout(p, 5000L);
+            p = Runtime.getRuntime().exec(argv);
+            waitWithTimeout(p, 2000L);
         } catch (Exception ignored) {
         } finally {
             if (p != null) {
