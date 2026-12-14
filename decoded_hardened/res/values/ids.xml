@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="action_start" />
+    <item type="id" name="action_stop" />
+    <item type="id" name="action_settings" />
+</resources>

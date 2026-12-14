@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status Koneksi Wi-Fi</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background-color: #FEF7FF;
+      color: #1D1B20;
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Clean thin white top bar matching mockup */
+    .u-topbar {
+      width: 100%;
+      height: 56px;
+      background-color: #FFFFFF;
+      border-bottom: 1px solid #E6E0E9;
+    }
+
+    .u-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .u-card {
+      background-color: #F7F2FA;
+      border: 1px solid #E7E0EC;
+      border-radius: 16px;
+      padding: 24px 28px;
+    }
+
+    /* Row 1: Hero Card */
+    .u-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .u-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .u-signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 44px;
+      padding: 4px 0;
+    }
+
+    .u-signal-bars span {
+      width: 7px;
+      border-radius: 3px;
+      background-color: #E6E0E9;
+      transition: background-color 0.2s ease;
+    }
+
+    .u-signal-bars span:nth-child(1) { height: 11px; }
+    .u-signal-bars span:nth-child(2) { height: 18px; }
+    .u-signal-bars span:nth-child(3) { height: 25px; }
+    .u-signal-bars span:nth-child(4) { height: 32px; }
+    .u-signal-bars span:nth-child(5) { height: 40px; }
+    .u-signal-bars span.on { background-color: #6750A4; }
+
+    .u-hero-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1D1B20;
+      line-height: 1.25;
+    }
+
+    .u-hero-sub {
+      font-size: 13px;
+      color: #49454F;
+      margin-top: 3px;
+    }
+
+    .u-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: #D7F5DF;
+      color: #146C2E;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .u-status-pill.offline {
+      background-color: #FDE7E9;
+      color: #B3261E;
+    }
+
+    .u-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #1EA34A;
+    }
+
+    .u-status-pill.offline .u-status-dot {
+      background-color: #B3261E;
+    }
+
+    .u-hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+    }
+
+    .u-conn-status {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1D1B20;
+      margin-bottom: 2px;
+    }
+
+    .u-conn-meta {
+      font-size: 13px;
+      color: #49454F;
+      line-height: 1.45;
+    }
+
+    /* Row 2: Dual KPI Cards */
+    .u-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .u-kpi-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .u-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #EADDFF;
+      color: #6750A4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .u-icon-badge.square {
+      border-radius: 10px;
+    }
+
+    .u-icon-badge svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .u-kpi-label {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1D1B20;
+    }
+
+    .u-kpi-value {
+      font-size: 30px;
+      font-weight: 700;
+      color: #1D1B20;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+
+    .u-kpi-caption {
+      font-size: 13px;
+      color: #49454F;
+      margin-top: 6px;
+    }
+
+    /* Row 3: Quota & 7-Day Usage Card */
+    .u-quota-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .u-quota-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1D1B20;
+    }
+
+    .u-quota-pct {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1D1B20;
+      margin-bottom: 8px;
+    }
+
+    .u-progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background-color: #E6E0E9;
+      overflow: hidden;
+    }
+
+    .u-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background-color: #6750A4;
+      transition: width 0.4s ease;
+    }
+
+    .u-quota-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #49454F;
+    }
+
+    .u-chart-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1D1B20;
+      margin-top: 22px;
+      margin-bottom: 14px;
+    }
+
+    .u-chart-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      height: 168px;
+    }
+
+    .u-yaxis {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      font-size: 11px;
+      color: #625B71;
+      text-align: right;
+      min-width: 36px;
+      flex-shrink: 0;
+    }
+
+    .u-plot-area {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .u-gridlines {
+      position: absolute;
+      inset: 6px 0 24px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .u-gridline {
+      width: 100%;
+      border-top: 1px dashed #DFD8E8;
+    }
+
+    .u-bars {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      padding-top: 18px;
+    }
+
+    .u-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .u-bar-val {
+      font-size: 11px;
+      color: #49454F;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .u-bar-fill {
+      width: 38px;
+      max-width: 72%;
+      min-height: 4px;
+      border-radius: 6px 6px 0 0;
+      background-color: #6750A4;
+      transition: height 0.35s ease;
+    }
+
+    .u-bar-day {
+      font-size: 12px;
+      color: #49454F;
+      margin-top: 6px;
+      height: 18px;
+      line-height: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .u-kpi-grid { grid-template-columns: 1fr; }
+      .u-card { padding: 20px; }
+      .u-bar-fill { width: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="u-topbar" aria-hidden="true"></header>
+
+  <main class="u-container">
+    <!-- Row 1: Hero Card -->
+    <section class="u-card u-hero">
+      <div class="u-hero-left">
+        <div class="u-signal-bars" id="u-signal-bars" aria-label="Kekuatan Sinyal">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="u-hero-title" id="u-hero-title">4G LTE · -- dBm</div>
+          <div class="u-hero-sub" id="u-hero-sub">Memuat sinyal...</div>
+          <div class="u-status-pill" id="u-status-pill">
+            <span class="u-status-dot"></span>
+            <span id="u-pill-text">-- · Memuat</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="u-hero-right">
+        <div class="u-conn-status" id="u-conn-status">Status Koneksi: --</div>
+        <div class="u-conn-meta" id="u-net-mode">LTE / WCDMA Auto</div>
+        <div class="u-conn-meta" id="u-uptime">Aktif: --</div>
+      </div>
+    </section>
+
+    <!-- Row 2: Dual KPI Cards -->
+    <section class="u-kpi-grid">
+      <article class="u-card">
+        <div class="u-kpi-head">
+          <span class="u-icon-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M11 5v10.17l-3.59-3.58L6 13l6 6 6-6-1.41-1.41L13 15.17V5h-2z"/></svg>
+          </span>
+          <span class="u-kpi-label">Kecepatan Unduh</span>
+        </div>
+        <div class="u-kpi-value" id="u-dl">-- Mbps</div>
+        <div class="u-kpi-caption">Kecepatan download saat ini</div>
+      </article>
+
+      <article class="u-card">
+        <div class="u-kpi-head">
+          <span class="u-icon-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M13 19V8.83l3.59 3.58L18 11l-6-6-6 6 1.41 1.41L11 8.83V19h2z"/></svg>
+          </span>
+          <span class="u-kpi-label">Kecepatan Unggah</span>
+        </div>
+        <div class="u-kpi-value" id="u-ul">-- Mbps</div>
+        <div class="u-kpi-caption">Kecepatan upload saat ini</div>
+      </article>
+    </section>
+
+    <!-- Row 3: Data Usage & Quota Card -->
+    <section class="u-card">
+      <div class="u-quota-head">
+        <span class="u-icon-badge square" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/></svg>
+        </span>
+        <span class="u-quota-title">Penggunaan Data &amp; Kuota</span>
+      </div>
+
+      <div class="u-quota-pct" id="u-quota-pct">0% terpakai</div>
+      <div class="u-progress-track">
+        <div class="u-progress-fill" id="u-quota-bar"></div>
+      </div>
+      <div class="u-quota-meta">
+        <span id="u-quota-used">-- dari --</span>
+        <span id="u-quota-rem">Sisa Kuota: --</span>
+      </div>
+
+      <div class="u-chart-title">Statistik 7 Hari Terakhir</div>
+      <div class="u-chart-wrap">
+        <div class="u-yaxis" id="u-yaxis">
+          <span>5 GB</span><span>4 GB</span><span>3 GB</span><span>2 GB</span><span>1 GB</span><span>0 GB</span>
+        </div>
+        <div class="u-plot-area">
+          <div class="u-gridlines" aria-hidden="true">
+            <div class="u-gridline"></div>
+            <div class="u-gridline"></div>
+            <div class="u-gridline"></div>
+            <div class="u-gridline"></div>
+            <div class="u-gridline"></div>
+            <div class="u-gridline"></div>
+          </div>
+          <div class="u-bars" id="u-bars"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/user.js"></script>
+</body>
+</html>
