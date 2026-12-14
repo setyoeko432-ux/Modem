@@ -1,180 +1,220 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - 4G Modem Dashboard</title>
-  <link rel="stylesheet" href="css/m3-theme.css">
-  <link rel="stylesheet" href="css/layer.css">
-  <script src="./js/m3-theme.js"></script>
-  <script src="./js/plugins/jquery.js" type="text/javascript"></script>
-  <script src="./js/utils/ajax.js" type="text/javascript"></script>
-  <script src="./js/plugins/json2.js" type="text/javascript"></script>
-  <script src="./js/plugins/layer.js" type="text/javascript"></script>
-  <script src="./js/utils/alert.js" type="text/javascript"></script>
-  <script src="./js/plugins/jquerysession.js" type="text/javascript"></script>
-  <script src="./js/utils/cookiesHandler.js" type="text/javascript"></script>
-  <script src="./js/utils/jsonHandler.js" type="text/javascript"></script>
-  <style>
-    .m3-login-body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 30%, var(--md-sys-color-surface-container-low), var(--md-sys-color-surface));
-      padding: 24px 16px;
-    }
-
-    .m3-login-card {
-      width: 100%;
-      max-width: 420px;
-      background-color: var(--md-sys-color-surface-container-lowest);
-      border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: var(--md-sys-shape-corner-xl);
-      padding: 32px 28px;
-      box-shadow: var(--md-sys-elevation-2);
-    }
-
-    .m3-login-header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .m3-login-avatar {
-      width: 56px;
-      height: 56px;
-      border-radius: var(--md-sys-shape-corner-l);
-      background-color: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-
-    .m3-login-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .m3-checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--md-sys-color-on-surface-variant);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .m3-checkbox-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--md-sys-color-primary);
-      cursor: pointer;
-    }
-
-    .m3-recovery-panel {
-      margin-top: 20px;
-      padding: 16px;
-      background-color: var(--md-sys-color-surface-container-low);
-      border-radius: var(--md-sys-shape-corner-m);
-      border: 1px solid var(--md-sys-color-outline-variant);
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UZ801 Control Center</title>
+  <link rel="stylesheet" href="css/m3.css">
 </head>
+<body>
+  <div class="m3-auth-wrap">
+    <div class="m3-auth-card">
+      <!-- Left Brand Pane -->
+      <div class="m3-auth-brand">
+        <div class="m3-auth-brand-icon" aria-hidden="true">
+          <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+            <g transform="rotate(-45 42 42)">
+              <rect x="27" y="10" width="30" height="16" rx="2.5" fill="#F7F2FA" stroke="#21005D" stroke-width="2.5"/>
+              <rect x="34" y="15" width="4" height="5" rx="1" fill="#21005D"/>
+              <rect x="46" y="15" width="4" height="5" rx="1" fill="#21005D"/>
+              <rect x="21" y="24" width="42" height="48" rx="11" fill="#FEF7FF" stroke="#21005D" stroke-width="2.5"/>
+              <path d="M35 42c3.8-3.8 10.2-3.8 14 0M38.5 46.5c2-2 5-2 7 0" stroke="#6750A4" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="42" cy="52" r="2.2" fill="#6750A4"/>
+            </g>
+            <rect x="40" y="49" width="36" height="22" rx="7" fill="#21005D"/>
+            <text x="58" y="64" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="13" font-weight="700">4G</text>
+          </svg>
+        </div>
+        <h1>UZ801 Control Center</h1>
+        <p>4G LTE USB Wi-Fi Dongle</p>
+        <svg class="m3-auth-wave" viewBox="0 0 420 76" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 44 C 95 16, 175 68, 280 42 C 345 26, 385 16, 420 6 L 420 76 L 0 76 Z" fill="rgba(103,80,164,0.12)"/>
+          <path d="M0 54 C 110 24, 195 72, 305 46 C 360 32, 392 18, 420 2" fill="none" stroke="#6750A4" stroke-opacity="0.45" stroke-width="2"/>
+        </svg>
+      </div>
 
-<body class="m3-login-body">
-  <div class="m3-login-card">
-    <!-- Top Utility Bar: Language & Theme -->
-    <div class="m3-login-top-bar">
-      <select id="select" name="select" class="m3-select" style="width: 130px; height: 36px; padding: 0 8px; font-size: 13px;">
-        <option id="en" value="0" selected>English</option>
-        <option id="zh" value="1">Chinese</option>
-        <option id="ru" value="2">Russian</option>
-        <option id="id" value="3">Indonesian</option>
-      </select>
-      <button id="m3-theme-toggle-btn" class="m3-btn m3-btn-icon" title="Toggle Theme">
-        <svg class="m3-icon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-5.4-5.4c0-1.81 .89-3.42 2.26-4.4C12.92 3.04 12.46 3 12 3z"/></svg>
-      </button>
+      <!-- Right Form Pane -->
+      <div class="m3-auth-pane">
+        <!-- Login Form -->
+        <form id="login-form">
+          <h2>Masuk ke Portal</h2>
+          <p class="m3-auth-sub">Akses panel kontrol perangkat Anda</p>
+
+          <div class="m3-outlined-field">
+            <label for="username">Username</label>
+            <input class="m3-input" id="username" type="text" value="admin" autocomplete="username" required>
+          </div>
+
+          <div class="m3-outlined-field">
+            <label for="password">Password</label>
+            <input class="m3-input has-icon" id="password" type="password" placeholder="Opsional (masa percobaan)" autocomplete="current-password">
+            <button type="button" class="m3-eye-btn" id="toggle-pwd" aria-label="Tampilkan atau sembunyikan password">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <label class="m3-switch-label" style="margin: 4px 0 22px;">
+            <span class="m3-switch" id="remember-wrap"><input type="checkbox" id="remember"><span class="m3-switch-thumb"></span></span>
+            <span style="font-size:13px;color:var(--md-sys-color-on-surface);">Ingat perangkat ini (7 hari)</span>
+          </label>
+
+          <div id="login-err" class="m3-chip error hidden" style="width:100%;margin-bottom:14px;"></div>
+          <button class="m3-btn filled" type="submit" style="width:100%;padding:12px 24px;font-size:14px;">Masuk</button>
+
+          <div style="text-align:center;margin-top:18px;">
+            <a href="#recover" id="show-recover" style="font-size:12px;color:var(--md-sys-color-on-surface-variant);">Lupa password? Gunakan kode pemulihan</a>
+          </div>
+        </form>
+
+        <!-- Password Change Form (#change-password) -->
+        <form id="pwd-form" class="hidden">
+          <h2>Ubah Password</h2>
+          <p class="m3-auth-sub">Buat password baru (minimal 8 karakter, tanpa kata umum).</p>
+          <div class="m3-outlined-field">
+            <label for="oldpwd">Password Saat Ini</label>
+            <input class="m3-input" id="oldpwd" type="password" required>
+          </div>
+          <div class="m3-outlined-field">
+            <label for="newpwd">Password Baru</label>
+            <input class="m3-input" id="newpwd" type="password" minlength="8" required>
+          </div>
+          <div id="pwd-err" class="m3-chip error hidden" style="width:100%;margin-bottom:12px;"></div>
+          <button class="m3-btn filled" type="submit" style="width:100%;padding:12px 24px;">Simpan Password Baru</button>
+          <div style="text-align:center;margin-top:16px;">
+            <a href="#login" id="back-login-pwd" style="font-size:12px;color:var(--md-sys-color-on-surface-variant);">Kembali ke halaman masuk</a>
+          </div>
+        </form>
+
+        <!-- Recovery Form (#recover) -->
+        <form id="recover-form" class="hidden">
+          <h2>Pulihkan Akses</h2>
+          <p class="m3-auth-sub">Masukkan kode pemulihan 20 karakter untuk menyetel ulang password admin.</p>
+          <div class="m3-outlined-field">
+            <label for="rec-code">Kode Pemulihan</label>
+            <input class="m3-input" id="rec-code" type="text" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
+          </div>
+          <div class="m3-outlined-field">
+            <label for="rec-newpwd">Password Baru</label>
+            <input class="m3-input" id="rec-newpwd" type="password" minlength="8" required>
+          </div>
+          <div id="rec-err" class="m3-chip error hidden" style="width:100%;margin-bottom:12px;"></div>
+          <button class="m3-btn filled" type="submit" style="width:100%;padding:12px 24px;">Pulihkan Akses</button>
+          <div style="text-align:center;margin-top:16px;">
+            <a href="#login" id="back-login" style="font-size:12px;color:var(--md-sys-color-on-surface-variant);">Kembali ke halaman masuk</a>
+          </div>
+        </form>
+      </div>
     </div>
-
-    <!-- Login Header -->
-    <div class="m3-login-header">
-      <div class="m3-login-avatar">
-        <svg class="m3-icon" style="width: 32px; height: 32px;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-6h2v6zm0-8h-2V8h2v2z"/></svg>
-      </div>
-      <h1 class="m3-headline-small" style="font-weight: 600; color: var(--md-sys-color-on-surface);">4G Modem Portal</h1>
-      <p class="m3-body-medium" style="color: var(--md-sys-color-on-surface-variant); margin-top: 4px;">Sign in to manage router configuration</p>
-    </div>
-
-    <!-- Login Form -->
-    <form id="frm" name="gotomain" action="main.html" method="post">
-      <div class="m3-form-group">
-        <label class="m3-label" for="username" lang="Username:">Username</label>
-        <input type="text" name="username" id="username" class="m3-input" placeholder="admin" autocomplete="username">
-      </div>
-
-      <div class="m3-form-group">
-        <label class="m3-label" for="password" lang="Password:">Password</label>
-        <div class="m3-input-wrapper">
-          <input type="password" name="password" id="password" class="m3-input" placeholder="••••••••" autocomplete="current-password">
-          <button type="button" id="m3-pwd-toggle" class="m3-input-icon-btn" title="Toggle password visibility">
-            <svg class="m3-icon" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="m3-form-group" style="margin-bottom: 20px;">
-        <label class="m3-checkbox-label">
-          <input type="checkbox" id="remember">
-          <span id="rememberLabel">Keep me signed in (14 days)</span>
-        </label>
-      </div>
-
-      <div style="display: flex; gap: 12px; margin-bottom: 16px;">
-        <input class="m3-btn m3-btn-primary" id="login" type="button" value="Login" lang="Login" style="flex: 2; height: 44px;">
-        <input class="m3-btn m3-btn-outlined" type="reset" value="Reset" lang="Reset" style="flex: 1; height: 44px;">
-      </div>
-
-
-      <div style="text-align: center;">
-        <a href="#" id="forgotLink" style="font-size: 13px; color: var(--md-sys-color-primary); text-decoration: none; font-weight: 500;">Forgot password?</a>
-      </div>
-
-      <!-- Recovery Section -->
-      <div class="m3-recovery-panel recoveryRow" style="display: none;">
-        <p class="m3-body-medium" id="recoveryHelp" style="margin-bottom: 12px; font-size: 12px; color: var(--md-sys-color-on-surface-variant);">
-          Enter the recovery code you saved earlier and choose a new password.
-        </p>
-        <div class="m3-form-group">
-          <label class="m3-label" id="codeLabel" for="recoveryCode">Recovery Code</label>
-          <input type="text" id="recoveryCode" class="m3-input" placeholder="ABCDE-FGHJK-LMNPQ-RSTUV" autocomplete="off" maxlength="40">
-        </div>
-        <div class="m3-form-group">
-          <label class="m3-label" id="newPwdLabel" for="recoveryNewPwd">New Password</label>
-          <input type="password" id="recoveryNewPwd" class="m3-input" placeholder="New Password (min 12 chars)" autocomplete="new-password" maxlength="64">
-        </div>
-        <input class="m3-btn m3-btn-tonal" id="recoverBtn" type="button" value="Reset Password" style="width: 100%; margin-top: 8px;">
-      </div>
-    </form>
   </div>
+  <div id="m3-snackbar" class="m3-snackbar"></div>
 
-  <script src="./js/index.js" type="text/javascript"></script>
+  <script src="js/m3.js"></script>
   <script>
-    // Password show/hide toggle logic
-    $(function() {
-      $('#m3-pwd-toggle').on('click', function() {
-        var input = $('#password');
-        var type = input.attr('type') === 'password' ? 'text' : 'password';
-        input.attr('type', type);
+    (function () {
+      "use strict";
+      var loginForm = document.getElementById("login-form");
+      var pwdForm = document.getElementById("pwd-form");
+      var recForm = document.getElementById("recover-form");
+      var remInput = document.getElementById("remember");
+      var remWrap = document.getElementById("remember-wrap");
+      var pwdInput = document.getElementById("password");
+      var togglePwd = document.getElementById("toggle-pwd");
+
+      remInput.addEventListener("change", function () {
+        remWrap.classList.toggle("checked", remInput.checked);
       });
-    });
+
+      togglePwd.addEventListener("click", function () {
+        pwdInput.type = pwdInput.type === "password" ? "text" : "password";
+      });
+
+      function showView(name) {
+        loginForm.classList.toggle("hidden", name !== "login");
+        pwdForm.classList.toggle("hidden", name !== "pwd");
+        recForm.classList.toggle("hidden", name !== "recover");
+      }
+
+      document.getElementById("show-recover").addEventListener("click", function (e) {
+        e.preventDefault();
+        showView("recover");
+      });
+      document.getElementById("back-login").addEventListener("click", function (e) {
+        e.preventDefault();
+        showView("login");
+      });
+      document.getElementById("back-login-pwd").addEventListener("click", function (e) {
+        e.preventDefault();
+        showView("login");
+      });
+
+      function showErr(id, msg) {
+        var box = document.getElementById(id);
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+
+      M3.api(1060).then(function (r) {
+        if (r && r.flag === "1" && r.results && r.results[0]) {
+          if (window.location.hash === "#change-password") {
+            showView("pwd");
+          } else {
+            window.location.href = "/status.html";
+          }
+        } else if (window.location.hash === "#recover") {
+          showView("recover");
+        }
+      });
+
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        document.getElementById("login-err").classList.add("hidden");
+        M3.api(1000, {
+          username: document.getElementById("username").value.trim(),
+          password: pwdInput.value,
+          remember: remInput.checked ? "1" : "0"
+        }).then(function (r) {
+          if (r && r.flag === "1") {
+            window.location.href = "/status.html";
+          } else {
+            showErr("login-err", (r && r.error_info) || "Login gagal");
+          }
+        });
+      });
+
+      pwdForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        document.getElementById("pwd-err").classList.add("hidden");
+        M3.api(1020, {
+          oldpwd: document.getElementById("oldpwd").value,
+          newpwd: document.getElementById("newpwd").value
+        }).then(function (r) {
+          if (r && r.flag === "1") {
+            window.location.href = "/status.html";
+          } else {
+            showErr("pwd-err", (r && r.error_info) || "Gagal mengubah password");
+          }
+        });
+      });
+
+      recForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        document.getElementById("rec-err").classList.add("hidden");
+        M3.api(1066, {
+          code: document.getElementById("rec-code").value.trim(),
+          newpwd: document.getElementById("rec-newpwd").value
+        }).then(function (r) {
+          if (r && r.flag === "1") {
+            M3.toast("Password berhasil dipulihkan. Silakan masuk.");
+            showView("login");
+          } else {
+            showErr("rec-err", (r && r.error_info) || "Kode pemulihan tidak valid");
+          }
+        });
+      });
+    })();
   </script>
 </body>
 </html>

@@ -287,6 +287,8 @@
 
     invoke-virtual {v0, v1, v4, v2, v3}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;Ljava/lang/String;Landroid/os/Handler;)Landroid/content/Intent;
 
+    const-wide/16 v2, 0x64
+
     .line 205
     new-instance v0, Lcom/mifiservice/device/GpioController;
 

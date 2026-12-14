@@ -231,6 +231,10 @@
 
     invoke-virtual {v1, v2, v0, v3, v4}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;Ljava/lang/String;Landroid/os/Handler;)Landroid/content/Intent;
 
+    const/4 v3, 0x0
+
+    const/4 v4, 0x1
+
     .line 151
     new-instance v1, Lcom/mifiservice/device/WifiApController$MACFILTER;
 

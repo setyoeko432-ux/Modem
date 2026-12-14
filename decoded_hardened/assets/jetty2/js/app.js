@@ -1229,12 +1229,7 @@
       });
     });
 
-  // Boot — redirect non-admin Wi-Fi user sessions to dedicated user.html
-  M3.api(1060).then(function (r) {
-    if (r && r.flag === "1" && r.results && r.results[0] && r.results[0].role === "user") {
-      window.location.replace("user.html");
-    }
-  }).catch(function () {});
+  // Boot
   bindEvents();
   var h = (window.location.hash || "").replace("#", "");
   if (h && document.getElementById("tab-" + h)) switchTab(h);
